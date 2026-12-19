@@ -6,13 +6,13 @@
 
 **暗号資産とトークン化株式のリアルタイム価格を、Windows のタスクバーに。**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · 日本語
+[English](README.md) · [简体中文](README.zh-CN.md) · 日本語 &nbsp;|&nbsp; **[今すぐ始める →](#はじめかた)**
 
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![依存なし](https://img.shields.io/badge/依存関係-なし-22C55E)
 ![サイズ](https://img.shields.io/badge/exe-約%20100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="Windows タスクバー上の TickBar" width="420">
@@ -74,7 +74,7 @@ Coinbase の公開 API が確実に提供しているのは現物データだけ
 2. zip を右クリックして **「すべて展開…」** を選び、`ドキュメント\TickBar` など、残しておくフォルダーに展開します。
 3. 展開したフォルダーを開き、**`TickBar.exe`** をダブルクリックします。
 4. *「Windows によって PC が保護されました」* と表示されたら、**「詳細情報 → 実行」** をクリックします。TickBar はまだコード署名をしていないため、初回起動時に SmartScreen が警告を出します。
-5. タスクバーの左側に相場バーが表示され、Binance の BTC と ETH が出ます。バーをダブルクリックして設定を開き、銘柄の追加や取引所の切り替えを行ってください。
+5. タスクバーの左側に相場バーが表示され、Binance の BTC と ETH が出ます。バーをダブルクリックして設定を開き、銘柄の追加や取引所の切り替えを行ってください。そのほかの操作は[使い方](#使い方)を参照してください。
 
 zip の中から直接実行せず、必ず展開したフォルダーから実行してください。自動起動は `TickBar.exe` の場所を記録するためです。
 

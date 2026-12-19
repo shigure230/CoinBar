@@ -6,13 +6,13 @@
 
 **Live crypto and tokenized-stock prices, right on your Windows taskbar.**
 
-English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp;|&nbsp; **[Get started →](#getting-started)**
 
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-22C55E)
 ![Size](https://img.shields.io/badge/exe-~100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="TickBar on the Windows taskbar" width="420">
@@ -68,7 +68,7 @@ Coinbase's public API only serves reliable spot data, so on Coinbase every pair 
 2. Right-click the zip and choose **Extract All…**. Extract it to a folder you will keep, such as `Documents\TickBar`.
 3. Open that folder and double-click **`TickBar.exe`**.
 4. If Windows says *"Windows protected your PC"*, click **More info → Run anyway**. TickBar is not code-signed yet, so SmartScreen warns about it on first launch.
-5. The price strip appears on the left of the taskbar with BTC and ETH from Binance. Double-click it to open settings, add your pairs and choose an exchange.
+5. The price strip appears on the left of the taskbar with BTC and ETH from Binance. Double-click it to open settings, add your pairs and choose an exchange. Everything else is under [Usage](#usage).
 
 Run it from the extracted folder, not from inside the zip: autostart remembers where `TickBar.exe` lives.
 

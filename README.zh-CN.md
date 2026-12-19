@@ -6,13 +6,13 @@
 
 **把加密货币和股票代币的实时价格，放在 Windows 任务栏上。**
 
-[English](README.md) · 简体中文 · [日本語](README.ja.md)
+[English](README.md) · 简体中文 · [日本語](README.ja.md) &nbsp;|&nbsp; **[立刻开始 →](#快速开始)**
 
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![无依赖](https://img.shields.io/badge/依赖-无-22C55E)
 ![体积](https://img.shields.io/badge/exe-约%20100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="Windows 任务栏上的 TickBar" width="420">
@@ -74,7 +74,7 @@ Coinbase 的公开接口只提供可靠的现货数据。所以选 Coinbase 时�
 2. 右键压缩包，选择 **「全部解压缩…」**，解压到一个长期保留的文件夹，比如 `文档\TickBar`。
 3. 打开解压出来的文件夹，双击 **`TickBar.exe`**。
 4. 如果 Windows 提示 *「Windows 已保护你的电脑」*，点 **「更多信息 → 仍要运行」**。这是因为 TickBar 暂时没有代码签名，SmartScreen 会在第一次运行时提示。
-5. 任务栏左侧会出现行情条，默认显示 Binance 的 BTC 和 ETH。双击它打开设置，就可以添加自己的币对、切换交易所了。
+5. 任务栏左侧会出现行情条，默认显示 Binance 的 BTC 和 ETH。双击它打开设置，就可以添加自己的币对、切换交易所了。更多操作见下方的[使用](#使用)。
 
 请在解压出来的文件夹里运行，不要直接在压缩包里双击打开，因为开机自启会记住 `TickBar.exe` 所在的位置。
 
