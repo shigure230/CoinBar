@@ -1,0 +1,8 @@
+# Build output (published as release assets instead)
+*.exe
+*.zip
+selftest*.txt
+
+# Local design-tool notes
+PRODUCT.md
+.impeccable/
