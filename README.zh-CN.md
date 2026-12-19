@@ -176,11 +176,3 @@ TickBar 采用 [GNU 通用公共许可证 v3.0（GPL-3.0）](LICENSE) 发布。�
 ## 免责声明
 
 TickBar 显示的价格来自交易所公开接口，仅供参考，可能有延迟或错误，不构成任何投资建议。
-
----
-
-<div align="center">
-
-由 [shigure230](https://github.com/shigure230/) 制作
-
-</div>

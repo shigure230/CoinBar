@@ -165,11 +165,3 @@ TickBar is released under the [GNU General Public License v3.0](LICENSE). You ma
 ## Disclaimer
 
 TickBar shows prices from public exchange APIs for information only. Data may be delayed or wrong. It is not financial advice.
-
----
-
-<div align="center">
-
-Made by [shigure230](https://github.com/shigure230/)
-
-</div>
