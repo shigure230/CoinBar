@@ -15,7 +15,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp;|&
 [![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-<img src="docs/taskbar.png" alt="TickBar on the Windows taskbar" width="420">
+<img src="docs/taskbar.png" alt="TickBar on the Windows taskbar" width="335">
 
 </div>
 
@@ -28,7 +28,7 @@ TickBar is a tiny, always-on ticker strip that sits on the Windows taskbar. Glan
 1. **Seven exchanges, one switch.** Binance, OKX, Bybit, Bitget, Gate, KuCoin and Coinbase, perpetual or spot for every pair, straight from their public APIs. No account, no API key.
 2. **Next to nothing to run.** One ~100 KB executable: no installer, no runtime to download. About 17 MB of memory and roughly 0.01 % of one CPU core while it runs.
 3. **Yours to place and style.** Dock it on the taskbar or float it anywhere, keep it on top, lock it against stray clicks, and tune text and background colour, opacity, font size and weight.
-4. **Never in the way.** No flicker and no focus stealing. It hides itself while a fullscreen video or game is in front.
+4. **Never in the way.** No flicker and no focus stealing. Turn on **Hide during fullscreen video / games** and it steps aside while a fullscreen app is in front.
 5. **Tells you what went wrong.** A missing pair, a region-blocked API or a dead connection each get a plain explanation and a one-time Windows notification.
 
 <div align="center">
@@ -150,7 +150,7 @@ TickBar.exe --selftest selftest.txt
 
 **Every pair fails with HTTP 451 or 403.** The exchange is refusing your network, usually because of regional restrictions. Choose another source in **Market data** or change your network.
 
-**The strip disappeared.** It hides while a fullscreen app is in front and comes back when you leave it. If the taskbar is set to auto-hide, the docked strip hides with it.
+**The strip disappeared.** With **Hide during fullscreen video / games** on (Behavior, off by default), it hides while a fullscreen app is in front and comes back when you leave it. If the taskbar is set to auto-hide, the docked strip hides with it.
 
 **I locked the strip and can't click it.** That is the lock working. Double-click the tray icon or run `TickBar.exe` again to open settings and turn the lock off.
 

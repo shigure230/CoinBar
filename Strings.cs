@@ -114,6 +114,8 @@ static class L
         { "top",          new[] { "始终置顶", "常に最前面", "Always on top" } },
         { "topDesc",      new[] { "悬浮时保持在所有窗口之上", "フローティング時に常に最前面", "Stay above other windows while floating" } },
         { "topDescDocked",new[] { "停靠任务栏时自动置顶", "タスクバー配置中は自動で最前面", "Always on while docked" } },
+        { "hideFs",       new[] { "全屏视频 / 游戏时隐藏", "全画面の動画・ゲーム中は隠す", "Hide during fullscreen video / games" } },
+        { "hideFsDesc",   new[] { "开启后，有全屏程序在前台时自动隐藏小窗，退出全屏后恢复", "全画面アプリが前面にある間はバーを隠し、終了すると戻します", "Hides the strip while a fullscreen app is in front, shows it again afterwards" } },
         { "lock",         new[] { "固定（防误触）", "ロック（誤操作防止）", "Lock (click-through)" } },
         { "lockDesc",     new[] { "锁住位置，鼠标点击直接穿透", "位置を固定し、クリックを透過", "Freeze position, clicks pass through" } },
         { "autostart",    new[] { "开机自启", "自動起動", "Start with Windows" } },

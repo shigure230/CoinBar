@@ -1265,15 +1265,17 @@ class SettingsForm : Form
     // ── 行为页 ──
     void BuildBehavior(Sheet s)
     {
-        var dockT = ToggleRow(s, L.T("dock"), L.T("dockDesc"), 12, st.Dock);
+        var dockT = ToggleRow(s, L.T("dock"), L.T("dockDesc"), 8, st.Dock);
         Label topDesc;
-        var topT = ToggleRow(s, L.T("top"), st.Dock ? L.T("topDescDocked") : L.T("topDesc"), 64, st.AlwaysOnTop, out topDesc);
+        var topT = ToggleRow(s, L.T("top"), st.Dock ? L.T("topDescDocked") : L.T("topDesc"), 56, st.AlwaysOnTop, out topDesc);
         topT.Enabled = !st.Dock;
-        var lockT = ToggleRow(s, L.T("lock"), L.T("lockDesc"), 116, st.Locked);
-        var alertT = ToggleRow(s, L.T("alerts"), L.T("alertsDesc"), 168, st.Alerts);
+        var fsT = ToggleRow(s, L.T("hideFs"), L.T("hideFsDesc"), 104, st.HideFullscreen);
+        fsT.CheckedChanged += delegate { st.HideFullscreen = fsT.Checked; app.ApplySettings(false); };
+        var lockT = ToggleRow(s, L.T("lock"), L.T("lockDesc"), 152, st.Locked);
+        var alertT = ToggleRow(s, L.T("alerts"), L.T("alertsDesc"), 200, st.Alerts);
         alertT.CheckedChanged += delegate { st.Alerts = alertT.Checked; st.Save(); };
         bool admin = AutoStart.IsElevated;
-        var autoT = ToggleRow(s, L.T("autostart"), admin ? L.T("autoDescAdmin") : L.T("autoDescUser"), 220, AutoStart.IsEnabled());
+        var autoT = ToggleRow(s, L.T("autostart"), admin ? L.T("autoDescAdmin") : L.T("autoDescUser"), 248, AutoStart.IsEnabled());
         autoT.Enabled = admin;
 
         dockT.CheckedChanged += delegate
@@ -1296,16 +1298,16 @@ class SettingsForm : Form
         };
         app.LockChanged = delegate { lockT.SetSilently(st.Locked); };
 
-        var role = s.Add(new Pill(), 20, 284);
+        var role = s.Add(new Pill(), 20, 306);
         role.Set(admin ? L.T("admin") : L.T("notAdmin"), admin ? 1 : 2);
         if (!admin)
         {
-            var elevate = s.Add(new FlatButton(L.T("restartAdmin")) { Primary = true }, 0, 280);
+            var elevate = s.Add(new FlatButton(L.T("restartAdmin")) { Primary = true }, 0, 302);
             elevate.Left = s.Width - UI.S(20) - elevate.Width;
             elevate.Click += delegate { app.RestartAsAdmin(); };
         }
-        s.AddText(L.T("lockHint"), 20, 330, 588, 40, UI.Font(8.5f), P.Muted, true);
-        var reset = s.Add(new FlatButton(L.T("resetPos")), 20, 382);
+        s.AddText(L.T("lockHint"), 20, 346, 588, 36, UI.Font(8.5f), P.Muted, true);
+        var reset = s.Add(new FlatButton(L.T("resetPos")), 20, 388);
         reset.Click += delegate { app.ResetPosition(); };
     }
 

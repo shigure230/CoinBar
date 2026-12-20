@@ -50,6 +50,7 @@ class Settings
     public bool Dock = true;                              // 停靠在任务栏
     public bool AlwaysOnTop = true;                       // 未停靠时是否置顶
     public bool Locked;                                   // 固定：鼠标穿透
+    public bool HideFullscreen;                           // 全屏视频 / 游戏时隐藏（默认关）
     public int OffsetX = -1;                              // 停靠时距任务栏左边的距离
     public int PosX = int.MinValue, PosY = int.MinValue;  // 未停靠时的位置
     public string Lang = "";                              // "" 跟随系统, zh, ja, en
@@ -937,7 +938,7 @@ class TickerForm : Form
         Rectangle scr = Screen.PrimaryScreen.Bounds;
 
         // 全屏判断要持续 0.8 秒才隐藏：切换程序的瞬间常有全屏尺寸的窗口短暂成为前台，立即隐藏会闪一下
-        if (IsTopmostWanted && ForegroundIsFullscreen(tb, scr))
+        if (St.HideFullscreen && IsTopmostWanted && ForegroundIsFullscreen(tb, scr))
         {
             if (fullscreenSince == DateTime.MinValue) fullscreenSince = DateTime.UtcNow;
         }

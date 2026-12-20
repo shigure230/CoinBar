@@ -15,7 +15,7 @@
 [![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-<img src="docs/taskbar.png" alt="Windows 任务栏上的 TickBar" width="420">
+<img src="docs/taskbar.png" alt="Windows 任务栏上的 TickBar" width="335">
 
 </div>
 
@@ -28,7 +28,7 @@ TickBar 是一条常驻在 Windows 任务栏上的迷你行情条。低头扫一
 1. **七家交易所，一键切换**：支持 Binance、OKX、Bybit、Bitget、Gate、KuCoin、Coinbase，每个币对都能单独选合约或现货。数据直接来自交易所的公开接口，不需要账号，也不需要 API Key。
 2. **极低占用，高效简洁**：只有一个约 100 KB 的 exe，不用安装，也不用下载运行库。运行时约占 17 MB 内存，CPU 占用约为单核的 0.01%。
 3. **位置和样式随你定**：可以停靠在任务栏上，也可以悬浮在任意位置。支持窗口置顶，还能开启"固定"防误触。文字和背景的颜色、透明度，以及字体大小、粗细都可以自定义。
-4. **从不打扰**：不闪烁，不抢焦点，全屏看视频或打游戏时会自动隐藏。
+4. **从不打扰**：不闪烁，不抢焦点。打开「全屏视频 / 游戏时隐藏」后，全屏看视频或打游戏时会自动隐藏。
 5. **出错说得清**：币对不存在、地区受限、连不上交易所，都会给出明确说明，并弹一次 Windows 通知。
 
 <div align="center">
@@ -161,7 +161,7 @@ TickBar.exe --selftest selftest.txt
 
 **所有币对都报 HTTP 451 或 403。** 交易所拒绝了你当前的网络，通常是地区限制。在「行情数据」里换一个数据来源，或者换一个网络。
 
-**行情条不见了。** 有全屏程序在前台时它会自动隐藏，退出全屏后会回来。如果任务栏设置了自动隐藏，停靠模式下的行情条也会跟着隐藏。
+**行情条不见了。** 如果在「行为」里打开了「全屏视频 / 游戏时隐藏」（默认关闭），有全屏程序在前台时它会自动隐藏，退出全屏后会回来。如果任务栏设置了自动隐藏，停靠模式下的行情条也会跟着隐藏。
 
 **开启固定后点不到行情条了。** 这正是"固定"的效果。双击托盘图标，或再运行一次 `TickBar.exe`，打开设置后关掉"固定"即可。
 
