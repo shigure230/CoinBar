@@ -42,11 +42,12 @@ TickBar is a tiny, always-on ticker strip that sits on the Windows taskbar. Glan
 - **Up to 10 pairs.** Type `btc`, `BTCUSDT` or `btc/usdt.p` and press Enter. Hold a pair to drag it into a new position.
 - **Change over the period you trade.** 1D, 4H, 1H, 30m or 15m, measured against the open of the current candle.
 - **Refresh every 5–180 s.** One reused HTTPS connection, one request per pair.
+- **Status page.** See at a glance whether each of the seven exchanges is reachable from your network, with its response time.
 - **Clear error alerts.** A pair that is not listed, a region-blocked API (HTTP 451/403), an unreachable exchange or rate limiting each get their own message: a warning mark on the strip, details on hover, and a Windows notification (once per new problem).
 - **Your look.** Text colour and opacity, background colour and opacity, font size and weight, and green-up or red-up colouring for the change.
 - **Stays put.** Docks to the taskbar (drag left or right) or floats anywhere. Optional click-through lock so you never hit it by accident.
 - **Start with Windows.** A Task Scheduler logon task with the highest privileges, without the default battery and 72-hour limits.
-- **English, 简体中文, 日本語**, with dark and light settings that follow your system theme.
+- **English, 简体中文, 日本語**. Language and dark / light theme follow Windows until you pick one; other languages fall back to English and Traditional Chinese shows Simplified Chinese.
 
 ## Supported exchanges
 
@@ -64,7 +65,7 @@ Coinbase's public API only serves reliable spot data, so on Coinbase every pair 
 
 ## Getting started
 
-1. Open [Releases](https://github.com/shigure230/TickBar/releases/latest) and download **`TickBar-v1.2.zip`**.
+1. Open [Releases](https://github.com/shigure230/TickBar/releases/latest) and download **`TickBar-v1.3.zip`**.
 2. Right-click the zip and choose **Extract All…**. Extract it to a folder you will keep, such as `Documents\TickBar`.
 3. Open that folder and double-click **`TickBar.exe`**.
 4. If Windows says *"Windows protected your PC"*, click **More info → Run anyway**. TickBar is not code-signed yet, so SmartScreen warns about it on first launch.
@@ -85,6 +86,7 @@ TickBar needs Windows 10 or 11 with .NET Framework 4.8, which both ship with. No
 | Remove a pair | Click × on the pair |
 | Move the strip | Drag it. Docked: along the taskbar. Floating: anywhere |
 | See details or errors | Hover over the strip |
+| Check exchange connectivity | Settings → **Status** |
 
 Keyboard users can tab to the pair list and use ← / → to select, Ctrl + ← / → to move, Space to switch Perp / Spot and Delete to remove.
 

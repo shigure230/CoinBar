@@ -4,11 +4,16 @@ using System.Globalization;
 
 static class L
 {
+    // 文案表的列顺序：中文 / 日本語 / English
     public static readonly string[] Codes = { "zh", "ja", "en" };
-    public static readonly string[] Names = { "中文", "日本語", "EN" };
+    // 设置窗口里语言按钮的显示顺序
+    public static readonly string[] MenuCodes = { "en", "zh", "ja" };
+    public static readonly string[] MenuNames = { "EN", "中文", "日本語" };
     public static int Idx;
 
-    // "" = 跟随系统语言
+    public static string Current { get { return Codes[Idx]; } }
+
+    // "" = 跟随 Windows 显示语言：中文（简体、繁体都显示简体）、日语，其他语言一律英文
     public static void Set(string lang)
     {
         int i = System.Array.IndexOf(Codes, lang);
@@ -49,6 +54,25 @@ static class L
         { "navData",      new[] { "行情数据", "相場データ", "Market data" } },
         { "navLook",      new[] { "外观", "外観", "Appearance" } },
         { "navBehavior",  new[] { "行为", "動作", "Behavior" } },
+        { "navStatus",    new[] { "状态", "ステータス", "Status" } },
+
+        // 状态页
+        { "statusTitle",  new[] { "交易所连接状态", "取引所への接続状態", "Exchange connectivity" } },
+        { "statusHint",   new[] { "用每家交易所的行情接口测试能否连通，以及响应延迟", "各取引所の相場 API で接続可否と応答時間を確認します", "Checks each exchange's market-data API for reachability and response time" } },
+        { "colExchange",  new[] { "交易所", "取引所", "Exchange" } },
+        { "colStatus",    new[] { "状态", "状態", "Status" } },
+        { "colLatency",   new[] { "延迟", "遅延", "Latency" } },
+        { "inUse",        new[] { "当前", "使用中", "in use" } },
+        { "stIdle",       new[] { "未检测", "未確認", "Not checked" } },
+        { "stChecking",   new[] { "检测中…", "確認中…", "Checking…" } },
+        { "stOk",         new[] { "正常", "正常", "OK" } },
+        { "stRestricted", new[] { "地区受限", "地域制限", "Restricted" } },
+        { "stNetwork",    new[] { "无法连接", "接続不可", "Unreachable" } },
+        { "stRate",       new[] { "请求受限", "リクエスト制限", "Rate limited" } },
+        { "stServer",     new[] { "服务器错误", "サーバーエラー", "Server error" } },
+        { "stNoData",     new[] { "无数据", "データなし", "No data" } },
+        { "recheck",      new[] { "重新检测", "再チェック", "Check again" } },
+        { "checkedAt",    new[] { "检测于 {0} · 悬停状态可看详情", "{0} に確認 · 状態にマウスを重ねると詳細", "Checked at {0} · hover a status for details" } },
 
         // 行情数据
         { "source",       new[] { "数据来源", "データソース", "Source" } },

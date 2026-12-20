@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
@@ -47,9 +48,6 @@ static class UI
         Dark = mode == "dark" || (mode != "light" && !RegFlag("AppsUseLightTheme"));
         P = Dark ? Palette.Dark : Palette.Light;
     }
-
-    // Windows 任务栏本身是浅色还是深色（预览用）
-    public static bool TaskbarLight { get { return RegFlag("SystemUsesLightTheme"); } }
 
     static bool RegFlag(string name)
     {
@@ -177,6 +175,9 @@ static class UI
                     foreach (float y in new[] { 0.26f, 0.5f, 0.74f })
                         foreach (float x in new[] { 0.36f, 0.64f })
                             g.FillEllipse(br, p(x, y).X - d * 0.08f, p(x, y).Y - d * 0.08f, d * 0.16f, d * 0.16f);
+                    break;
+                case "status": // 脉搏线：连接状态
+                    g.DrawLines(pen, new[] { p(0.04f, 0.52f), p(0.28f, 0.52f), p(0.4f, 0.2f), p(0.58f, 0.84f), p(0.7f, 0.52f), p(0.96f, 0.52f) });
                     break;
                 case "link":
                     g.DrawLine(pen, p(0.28f, 0.72f), p(0.72f, 0.28f));
@@ -559,8 +560,9 @@ class PreviewBox : ThemedControl
     {
         var g = Prepare(e);
         var r = new RectangleF(UI.F(0.5f), UI.F(0.5f), Width - UI.F(1.5f), Height - UI.F(1.5f));
-        bool light = UI.TaskbarLight;
-        Color bar = light ? Color.FromArgb(238, 238, 238) : Color.FromArgb(28, 28, 28);
+        // 底色跟随设置窗口的深浅色
+        bool light = !UI.Dark;
+        Color bar = light ? Color.FromArgb(226, 232, 240) : Color.FromArgb(28, 28, 28);
         using (var path = UI.Round(r, UI.F(12)))
         {
             using (var b = new SolidBrush(bar)) g.FillPath(b, path);
@@ -634,14 +636,16 @@ class NavList : ThemedControl
         var g = Prepare(e);
         for (int i = 0; i < texts.Length; i++)
         {
-            var r = new RectangleF(0, i * (ItemH + UI.S(4)), Width - UI.F(1), ItemH);
-            bool sel = i == selected;
-            if (sel) UI.FillRound(g, r, UI.F(8), UI.Mix(BackColor, P.Accent, UI.Dark ? 0.16 : 0.12), P.Border, 0);
-            else if (i == hover) UI.FillRound(g, r, UI.F(8), P.SurfaceAlt, P.Border, 0);
-            Color c = sel ? P.Accent : P.Muted;
+            var r = new RectangleF(UI.F(0.5f), i * (ItemH + UI.S(4)) + UI.F(0.5f), Width - UI.F(1.5f), ItemH - UI.F(1));
+            bool sel = i == selected, hov = i == hover;
+            // 每一项都有底和边框，一眼能看出可以点；悬停加深，选中用强调色
+            Color fill = sel ? UI.Mix(BackColor, P.Accent, UI.Dark ? 0.16 : 0.12) : hov ? P.SurfaceAlt : UI.Mix(BackColor, P.Surface, 0.55);
+            Color border = sel ? UI.Mix(P.Border, P.Accent, 0.55) : hov ? P.BorderStrong : P.Border;
+            UI.FillRound(g, r, UI.F(8), fill, border, UI.F(1));
+            Color c = sel ? P.Accent : hov ? P.Text : P.Muted;
             float d = UI.F(18);
-            UI.Icon(g, icons[i], new RectangleF(r.X + UI.F(14), r.Y + (r.Height - d) / 2, d, d), c, sel ? UI.Mix(BackColor, P.Accent, 0.16) : BackColor);
-            UI.Text(g, texts[i], UI.Font(10f, sel ? FontStyle.Bold : FontStyle.Regular), sel ? P.Text : P.Muted,
+            UI.Icon(g, icons[i], new RectangleF(r.X + UI.F(14), r.Y + (r.Height - d) / 2, d, d), c, fill);
+            UI.Text(g, texts[i], UI.Font(10f, sel ? FontStyle.Bold : FontStyle.Regular), sel || hov ? P.Text : P.Muted,
                 new Rectangle((int)(r.X + UI.F(44)), (int)r.Y, (int)(r.Width - UI.F(48)), (int)r.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         }
         if (Focused && ShowFocusCues) DrawFocus(g, new RectangleF(0, selected * (ItemH + UI.S(4)), Width, ItemH), UI.F(8));
@@ -1031,10 +1035,29 @@ class SettingsForm : Form
         theme.AccessibleName = L.T("themeTip");
         tips.SetToolTip(theme, L.T("themeTip"));
         theme.Click += delegate { st.Theme = UI.Dark ? "light" : "dark"; st.Save(); Reopen(); };
-        var lang = Head(new Segmented(L.Names, L.Idx), 0, 21);
+        var lang = Head(new Segmented(L.MenuNames, Array.IndexOf(L.MenuCodes, L.Current)), 0, 21);
         lang.Width = UI.S(186);
         lang.Left = theme.Left - UI.S(10) - lang.Width;
-        lang.SelectedIndexChanged += delegate { st.Lang = L.Codes[lang.SelectedIndex]; L.Set(st.Lang); st.Save(); app.OnLanguageChanged(); Reopen(); };
+        lang.SelectedIndexChanged += delegate { st.Lang = L.MenuCodes[lang.SelectedIndex]; L.Set(st.Lang); st.Save(); app.OnLanguageChanged(); Reopen(); };
+
+        // 主题跟随系统时，设置窗口开着也能实时跟着系统切换深浅色
+        if (st.Theme == "")
+        {
+            UserPreferenceChangedEventHandler onPref = (o, e) =>
+            {
+                if (e.Category != UserPreferenceCategory.General) return;
+                // SystemEvents 可能在别的线程触发，切回界面线程再处理
+                app.BeginInvoke((Action)delegate
+                {
+                    if (IsDisposed || st.Theme != "") return;
+                    bool was = UI.Dark;
+                    UI.ApplyTheme("");
+                    if (UI.Dark != was) Reopen();
+                });
+            };
+            SystemEvents.UserPreferenceChanged += onPref;
+            FormClosed += delegate { SystemEvents.UserPreferenceChanged -= onPref; };
+        }
 
         // ── 实时预览 ──
         preview = Head(new PreviewBox(), 24, 84);
@@ -1042,14 +1065,20 @@ class SettingsForm : Form
         preview.Source = app.Snapshot;
 
         // ── 导航 + 内容 ──
-        var nav = Head(new NavList(new[] { "data", "look", "behavior" }, new[] { L.T("navData"), L.T("navLook"), L.T("navBehavior") }), 24, 172);
-        nav.Size = new Size(UI.S(168), UI.S(140));
-        var pages = new[] { NewPage(), NewPage(), NewPage() };
-        nav.SelectedIndexChanged += delegate { for (int i = 0; i < pages.Length; i++) pages[i].Visible = i == nav.SelectedIndex; };
+        var nav = Head(new NavList(new[] { "data", "look", "behavior", "status" },
+            new[] { L.T("navData"), L.T("navLook"), L.T("navBehavior"), L.T("navStatus") }), 24, 172);
+        nav.Size = new Size(UI.S(168), UI.S(180));
+        var pages = new[] { NewPage(), NewPage(), NewPage(), NewPage() };
+        nav.SelectedIndexChanged += delegate
+        {
+            for (int i = 0; i < pages.Length; i++) pages[i].Visible = i == nav.SelectedIndex;
+            if (nav.SelectedIndex == 3) RunProbes(); // 打开状态页就检测一次
+        };
 
         board = BuildData(pages[0]);
         BuildLook(pages[1]);
         BuildBehavior(pages[2]);
+        BuildStatus(pages[3]);
 
         // ── 底部：署名 ……… 退出 · 完成 ──
         var credit = Head(new LinkText(L.T("credit"), "https://github.com/shigure230/"), 26, 634);
@@ -1278,6 +1307,84 @@ class SettingsForm : Form
         s.AddText(L.T("lockHint"), 20, 330, 588, 40, UI.Font(8.5f), P.Muted, true);
         var reset = s.Add(new FlatButton(L.T("resetPos")), 20, 382);
         reset.Click += delegate { app.ResetPosition(); };
+    }
+
+    // ── 状态页：每家交易所的连通性和延迟（用 BTC 当前 K 线接口测） ──
+    Pill[] probePill;
+    Label[] probeLatency, probeDetail;
+    Label probeTime;
+    bool probing;
+
+    void BuildStatus(Sheet s)
+    {
+        s.AddText(L.T("statusTitle"), 20, 14, 588, 24, UI.Font(10.5f, FontStyle.Bold), P.Text);
+        s.AddText(L.T("statusHint"), 20, 38, 588, 20, UI.Font(8.5f), P.Muted);
+        var head = UI.Font(8.5f, FontStyle.Bold);
+        s.AddText(L.T("colExchange"), 20, 68, 160, 20, head, P.Muted);
+        s.AddText(L.T("colStatus"), 196, 68, 140, 20, head, P.Muted);
+        s.AddText(L.T("colLatency"), 352, 68, 90, 20, head, P.Muted);
+
+        int n = Exchange.All.Length;
+        probePill = new Pill[n];
+        probeLatency = new Label[n];
+        probeDetail = new Label[n];
+        for (int i = 0; i < n; i++)
+        {
+            var ex = Exchange.All[i];
+            int y = 92 + i * 40;
+            string name = ex.Name + (ex.Id == app.Source.Id ? "  · " + L.T("inUse") : "");
+            s.AddText(name, 20, y, 170, 32, UI.Font(10f, ex.Id == app.Source.Id ? FontStyle.Bold : FontStyle.Regular), P.Text);
+            probePill[i] = s.Add(new Pill(), 196, y + 3);
+            probePill[i].Set(L.T("stIdle"), 0);
+            probeLatency[i] = s.AddText("—", 352, y, 90, 32, UI.Mono(9.5f, FontStyle.Bold), P.Text);
+            probeDetail[i] = s.AddText("", 448, y, 160, 32, UI.Mono(8.5f), P.Muted);
+            if (i > 0) s.Add(new Label(), 20, y - 4, 588, 1).BackColor = P.Border; // 行分隔线
+        }
+        int by = 92 + n * 40 + 8;
+        var again = s.Add(new FlatButton(L.T("recheck")), 20, by);
+        again.Click += delegate { RunProbes(); };
+        probeTime = s.AddText("", 0, by, 300, 34, UI.Font(8.5f), P.Muted);
+        probeTime.Left = again.Right + UI.S(14);
+    }
+
+    async void RunProbes()
+    {
+        if (probing || probePill == null) return;
+        probing = true;
+        for (int i = 0; i < probePill.Length; i++)
+        {
+            probePill[i].Set(L.T("stChecking"), 0);
+            probeLatency[i].Text = "…";
+            probeDetail[i].Text = "";
+        }
+        await Task.WhenAll(Exchange.All.Select((ex, i) => ProbeOne(ex, i)));
+        probing = false;
+        if (!IsDisposed) probeTime.Text = L.F("checkedAt", DateTime.Now.ToString("HH:mm:ss"));
+    }
+
+    async Task ProbeOne(Exchange ex, int i)
+    {
+        var q = new Quote { Base = "BTC", Perp = ex.HasPerp };
+        var sw = Stopwatch.StartNew();
+        await Market.Fetch(q, ex, 0);
+        sw.Stop();
+        if (IsDisposed) return;
+        string label;
+        int kind;
+        switch (q.Error)
+        {
+            case Err.None: label = L.T("stOk"); kind = 1; break;
+            case Err.Restricted: label = L.T("stRestricted"); kind = 3; break;
+            case Err.RateLimit: label = L.T("stRate"); kind = 2; break;
+            case Err.Server: label = L.T("stServer"); kind = 2; break;
+            case Err.NotListed: label = L.T("stNoData"); kind = 2; break;
+            default: label = L.T("stNetwork"); kind = 3; break;
+        }
+        probePill[i].Set(label, kind);
+        tips.SetToolTip(probePill[i], q.Status);
+        probeLatency[i].Text = q.Error == Err.Network ? "—" : sw.ElapsedMilliseconds + " ms";
+        probeLatency[i].ForeColor = q.Ok ? (sw.ElapsedMilliseconds > 1500 ? P.Warning : P.Text) : P.Muted;
+        probeDetail[i].Text = q.Http > 0 && !q.Ok ? "HTTP " + q.Http : "";
     }
 
     Toggle ToggleRow(Sheet s, string title, string desc, int y, bool value)

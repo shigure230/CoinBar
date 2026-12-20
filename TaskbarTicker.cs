@@ -29,8 +29,8 @@ using Timer = System.Windows.Forms.Timer;
 [assembly: AssemblyProduct("TickBar")]
 [assembly: AssemblyDescription("Live crypto prices on the Windows taskbar")]
 [assembly: AssemblyCopyright("Copyright (C) shigure230. GPL-3.0")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 // ───────────────────────── 设置（保存在注册表 HKCU\Software\TaskbarTicker） ─────────────────────────
 class Settings
@@ -533,7 +533,7 @@ static class Market
 class TickerForm : Form
 {
     public const string MainTitle = "TaskbarTicker_Main";
-    public const string Version = "1.2";
+    public const string Version = "1.3";
     static readonly Color Green = Color.FromArgb(46, 189, 133), Red = Color.FromArgb(246, 70, 93), Gray = Color.FromArgb(140, 140, 140);
     static readonly string[] WeightFamilies = { "Segoe UI Light", "Segoe UI", "Segoe UI Semibold", "Segoe UI" };
 
