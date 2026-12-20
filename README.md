@@ -65,7 +65,7 @@ Coinbase's public API only serves reliable spot data, so on Coinbase every pair 
 
 ## Getting started
 
-1. Open [Releases](https://github.com/shigure230/TickBar/releases/latest) and download **`TickBar-v1.3.zip`**.
+1. Open [Releases](https://github.com/shigure230/TickBar/releases/latest) and download **`TickBar-v1.4.zip`**.
 2. Right-click the zip and choose **Extract All…**. Extract it to a folder you will keep, such as `Documents\TickBar`.
 3. Open that folder and double-click **`TickBar.exe`**.
 4. If Windows says *"Windows protected your PC"*, click **More info → Run anyway**. TickBar is not code-signed yet, so SmartScreen warns about it on first launch.

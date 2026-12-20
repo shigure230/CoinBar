@@ -71,7 +71,7 @@ Coinbase 的公开接口只提供可靠的现货数据。所以选 Coinbase 时�
 
 ## 快速开始
 
-1. 打开 [Releases](https://github.com/shigure230/TickBar/releases/latest) 页面，下载 **`TickBar-v1.3.zip`**。
+1. 打开 [Releases](https://github.com/shigure230/TickBar/releases/latest) 页面，下载 **`TickBar-v1.4.zip`**。
 2. 右键压缩包，选择 **「全部解压缩…」**，解压到一个长期保留的文件夹，比如 `文档\TickBar`。
 3. 打开解压出来的文件夹，双击 **`TickBar.exe`**。
 4. 如果 Windows 提示 *「Windows 已保护你的电脑」*，点 **「更多信息 → 仍要运行」**。这是因为 TickBar 暂时没有代码签名，SmartScreen 会在第一次运行时提示。

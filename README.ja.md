@@ -71,7 +71,7 @@ Coinbase の公開 API が確実に提供しているのは現物データだけ
 
 ## はじめかた
 
-1. [Releases](https://github.com/shigure230/TickBar/releases/latest) を開き、**`TickBar-v1.3.zip`** をダウンロードします。
+1. [Releases](https://github.com/shigure230/TickBar/releases/latest) を開き、**`TickBar-v1.4.zip`** をダウンロードします。
 2. zip を右クリックして **「すべて展開…」** を選び、`ドキュメント\TickBar` など、残しておくフォルダーに展開します。
 3. 展開したフォルダーを開き、**`TickBar.exe`** をダブルクリックします。
 4. *「Windows によって PC が保護されました」* と表示されたら、**「詳細情報 → 実行」** をクリックします。TickBar はまだコード署名をしていないため、初回起動時に SmartScreen が警告を出します。
