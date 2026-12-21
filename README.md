@@ -12,7 +12,7 @@ English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) &nbsp;|&
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-22C55E)
 ![Size](https://img.shields.io/badge/exe-~100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/CoinBar?color=22C55E&label=release)](https://github.com/shigure230/CoinBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="CoinBar floating above the Windows taskbar" width="335">
@@ -67,7 +67,7 @@ Coinbase's public API only serves reliable spot data, so on Coinbase every pair 
 
 ## Getting started
 
-1. Open [Releases](https://github.com/shigure230/TickBar/releases/latest) and download **`CoinBar-v1.41.zip`**.
+1. Open [Releases](https://github.com/shigure230/CoinBar/releases/latest) and download **`CoinBar-v1.41.zip`**.
 2. Right-click the zip and choose **Extract All…**. Extract it to a folder you will keep, such as `Documents\CoinBar`.
 3. Open that folder and double-click **`CoinBar.exe`**.
 4. If Windows says *"Windows protected your PC"*, click **More info → Run anyway**. CoinBar is not code-signed yet, so SmartScreen warns about it on first launch.
@@ -131,8 +131,8 @@ The bar is redrawn only when data or settings change. Only the selected exchange
 No SDK or Visual Studio is needed. Windows already includes the C# compiler.
 
 ```bat
-git clone https://github.com/shigure230/TickBar.git
-cd TickBar
+git clone https://github.com/shigure230/CoinBar.git
+cd CoinBar
 build.cmd
 ```
 

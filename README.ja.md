@@ -12,7 +12,7 @@
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![依存なし](https://img.shields.io/badge/依存関係-なし-22C55E)
 ![サイズ](https://img.shields.io/badge/exe-約%20100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/CoinBar?color=22C55E&label=release)](https://github.com/shigure230/CoinBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="Windows のタスクバーの上に浮かぶ CoinBar" width="335">
@@ -73,7 +73,7 @@ Coinbase の公開 API が確実に提供しているのは現物データだけ
 
 ## はじめかた
 
-1. [Releases](https://github.com/shigure230/TickBar/releases/latest) を開き、**`CoinBar-v1.41.zip`** をダウンロードします。
+1. [Releases](https://github.com/shigure230/CoinBar/releases/latest) を開き、**`CoinBar-v1.41.zip`** をダウンロードします。
 2. zip を右クリックして **「すべて展開…」** を選び、`ドキュメント\CoinBar` など、残しておくフォルダーに展開します。
 3. 展開したフォルダーを開き、**`CoinBar.exe`** をダブルクリックします。
 4. *「Windows によって PC が保護されました」* と表示されたら、**「詳細情報 → 実行」** をクリックします。CoinBar はまだコード署名をしていないため、初回起動時に SmartScreen が警告を出します。
@@ -142,8 +142,8 @@ CoinBar が呼び出すのは取引所の公開マーケットデータ API だ�
 SDK も Visual Studio も不要です。C# コンパイラは Windows に最初から入っています。
 
 ```bat
-git clone https://github.com/shigure230/TickBar.git
-cd TickBar
+git clone https://github.com/shigure230/CoinBar.git
+cd CoinBar
 build.cmd
 ```
 

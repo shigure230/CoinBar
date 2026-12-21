@@ -12,7 +12,7 @@
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![无依赖](https://img.shields.io/badge/依赖-无-22C55E)
 ![体积](https://img.shields.io/badge/exe-约%20100%20KB-334155)
-[![Release](https://img.shields.io/github/v/release/shigure230/TickBar?color=22C55E&label=release)](https://github.com/shigure230/TickBar/releases/latest)
+[![Release](https://img.shields.io/github/v/release/shigure230/CoinBar?color=22C55E&label=release)](https://github.com/shigure230/CoinBar/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 <img src="docs/taskbar.png" alt="悬浮在 Windows 任务栏上方的 CoinBar" width="335">
@@ -73,7 +73,7 @@ Coinbase 的公开接口只提供可靠的现货数据。所以选 Coinbase 时�
 
 ## 快速开始
 
-1. 打开 [Releases](https://github.com/shigure230/TickBar/releases/latest) 页面，下载 **`CoinBar-v1.41.zip`**。
+1. 打开 [Releases](https://github.com/shigure230/CoinBar/releases/latest) 页面，下载 **`CoinBar-v1.41.zip`**。
 2. 右键压缩包，选择 **「全部解压缩…」**，解压到一个长期保留的文件夹，比如 `文档\CoinBar`。
 3. 打开解压出来的文件夹，双击 **`CoinBar.exe`**。
 4. 如果 Windows 提示 *「Windows 已保护你的电脑」*，点 **「更多信息 → 仍要运行」**。这是因为 CoinBar 暂时没有代码签名，SmartScreen 会在第一次运行时提示。
@@ -142,8 +142,8 @@ CoinBar 只调用交易所的公开行情接口，不发送任何账号、密钥
 不需要 SDK，也不需要 Visual Studio，Windows 自带 C# 编译器。
 
 ```bat
-git clone https://github.com/shigure230/TickBar.git
-cd TickBar
+git clone https://github.com/shigure230/CoinBar.git
+cd CoinBar
 build.cmd
 ```
 
