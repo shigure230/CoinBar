@@ -39,11 +39,11 @@ static class L
 
     static readonly Dictionary<string, string[]> M = new Dictionary<string, string[]>
     {
-        { "app",          new[] { "TickBar", "TickBar", "TickBar" } },
-        { "settingsTitle",new[] { "TickBar · 设置", "TickBar · 設定", "TickBar · Settings" } },
+        { "app",          new[] { "CoinBar", "CoinBar", "CoinBar" } },
+        { "settingsTitle",new[] { "CoinBar · 设置", "CoinBar · 設定", "CoinBar · Settings" } },
         { "partial",      new[] { "部分异常", "一部エラー", "Issues" } },
         { "restricted",   new[] { "地区受限", "地域制限", "Restricted" } },
-        { "subtitle",     new[] { "交易所实时价格，常驻任务栏", "取引所のリアルタイム価格をタスクバーに", "Live exchange prices on your taskbar" } },
+        { "subtitle",     new[] { "实时币价悬浮条，随手一瞥就能看到行情", "ひと目で相場がわかる、フローティング価格バー", "A floating price bar: the market at a glance" } },
         { "live",         new[] { "运行中", "稼働中", "Live" } },
         { "offline",      new[] { "连接失败", "接続エラー", "Offline" } },
         { "loading",      new[] { "加载中…", "読み込み中…", "Loading…" } },
@@ -109,13 +109,10 @@ static class L
         { "resetLook",    new[] { "恢复默认外观", "外観を初期化", "Reset appearance" } },
 
         // 行为
-        { "dock",         new[] { "停靠在任务栏", "タスクバーに配置", "Dock to taskbar" } },
-        { "dockDesc",     new[] { "贴在任务栏上，只能左右拖动", "タスクバー上に表示し、左右にのみ移動", "Sits on the taskbar, drag left or right" } },
         { "top",          new[] { "始终置顶", "常に最前面", "Always on top" } },
-        { "topDesc",      new[] { "悬浮时保持在所有窗口之上", "フローティング時に常に最前面", "Stay above other windows while floating" } },
-        { "topDescDocked",new[] { "停靠任务栏时自动置顶", "タスクバー配置中は自動で最前面", "Always on while docked" } },
+        { "topDesc",      new[] { "始终显示在其他窗口之上", "常に他のウィンドウより前面に表示", "Stay above other windows" } },
         { "hideFs",       new[] { "全屏视频 / 游戏时隐藏", "全画面の動画・ゲーム中は隠す", "Hide during fullscreen video / games" } },
-        { "hideFsDesc",   new[] { "开启后，有全屏程序在前台时自动隐藏小窗，退出全屏后恢复", "全画面アプリが前面にある間はバーを隠し、終了すると戻します", "Hides the strip while a fullscreen app is in front, shows it again afterwards" } },
+        { "hideFsDesc",   new[] { "开启后，有全屏程序在前台时自动隐藏悬浮条，退出全屏后恢复", "全画面アプリが前面にある間はバーを隠し、終了すると戻します", "Hides the bar while a fullscreen app is in front, shows it again afterwards" } },
         { "lock",         new[] { "固定（防误触）", "ロック（誤操作防止）", "Lock (click-through)" } },
         { "lockDesc",     new[] { "锁住位置，鼠标点击直接穿透", "位置を固定し、クリックを透過", "Freeze position, clicks pass through" } },
         { "autostart",    new[] { "开机自启", "自動起動", "Start with Windows" } },
@@ -124,8 +121,8 @@ static class L
         { "admin",        new[] { "管理员权限", "管理者権限", "Administrator" } },
         { "notAdmin",     new[] { "普通权限", "標準権限", "Standard user" } },
         { "restartAdmin", new[] { "以管理员身份重启", "管理者として再起動", "Restart as admin" } },
-        { "lockHint",     new[] { "固定后小窗点不到：双击托盘图标，或再次运行程序，即可打开本窗口",
-                                  "ロック中は小窓をクリックできません。トレイアイコンをダブルクリックするか、もう一度起動すると設定が開きます",
+        { "lockHint",     new[] { "固定后悬浮条点不到：双击托盘图标，或再次运行程序，即可打开本窗口",
+                                  "ロック中はバーをクリックできません。トレイアイコンをダブルクリックするか、もう一度起動すると設定が開きます",
                                   "While locked, double-click the tray icon or run the app again to open this window." } },
         { "autoFail",     new[] { "开机自启设置失败：", "自動起動の設定に失敗しました：", "Couldn't change startup: " } },
         { "resetPos",     new[] { "位置复位", "位置をリセット", "Reset position" } },

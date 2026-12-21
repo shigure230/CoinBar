@@ -951,6 +951,192 @@ class SymbolBoard : ThemedControl
     protected override void Dispose(bool disposing) { if (disposing) { hold.Dispose(); tip.Dispose(); } base.Dispose(disposing); }
 }
 
+// 取色区：色相/明暗方块 + 色相条 + 两排常用色
+class ColorPicker : ThemedControl
+{
+    static readonly int[] Presets =
+    {
+        0xFFFFFF, 0xD7D7D7, 0x94A3B8, 0x64748B, 0x334155, 0x202020, 0x0B1120, 0x000000, 0xFBBF24,
+        0x22C55E, 0x2DD4BF, 0x22D3EE, 0x3B82F6, 0xA78BFA, 0xF472B6, 0xF6465D, 0xFB923C, 0xA3E635
+    };
+    double hue, sat, val;
+    int drag; // 1 = 方块，2 = 色相条
+    public event EventHandler ColorChanged;
+
+    public ColorPicker(Color c)
+    {
+        Cursor = Cursors.Cross;
+        TabStop = false;
+        Size = new Size(UI.S(236) + 2 * Inset, UI.S(228) + 2 * Inset);
+        SetColor(c, false);
+    }
+
+    public Color Value { get { return FromHsv(hue, sat, val); } }
+
+    public void SetColor(Color c, bool raise)
+    {
+        double max = Math.Max(c.R, Math.Max(c.G, c.B)) / 255.0, min = Math.Min(c.R, Math.Min(c.G, c.B)) / 255.0, d = max - min;
+        if (d > 0) hue = c.GetHue(); // 灰色没有色相，保留原来的，滑块不会乱跳
+        sat = max == 0 ? 0 : d / max;
+        val = max;
+        Invalidate();
+        if (raise && ColorChanged != null) ColorChanged(this, EventArgs.Empty);
+    }
+
+    static Color FromHsv(double h, double s, double v)
+    {
+        double c = v * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = v - c, r = 0, g = 0, b = 0;
+        int seg = (int)(h / 60) % 6;
+        if (seg == 0) { r = c; g = x; } else if (seg == 1) { r = x; g = c; } else if (seg == 2) { g = c; b = x; }
+        else if (seg == 3) { g = x; b = c; } else if (seg == 4) { r = x; b = c; } else { r = c; b = x; }
+        return Color.FromArgb(255, (int)Math.Round((r + m) * 255), (int)Math.Round((g + m) * 255), (int)Math.Round((b + m) * 255));
+    }
+
+    // 四周留出旋钮半径的空白，旋钮拖到边缘时不会被控件边界裁掉
+    static int Inset { get { return UI.S(9); } }
+    float Inner { get { return Width - 2 * Inset; } }
+    RectangleF Sv { get { return new RectangleF(Inset, Inset, Inner, UI.F(140)); } }
+    RectangleF HueBar { get { return new RectangleF(Inset, Inset + UI.F(152), Inner, UI.F(14)); } }
+    RectangleF Preset(int i)
+    {
+        float size = UI.F(20), gap = (Inner - 9 * size) / 8f;
+        return new RectangleF(Inset + (i % 9) * (size + gap), Inset + UI.F(180) + (i / 9) * (size + UI.F(8)), size, size);
+    }
+
+    void Pick(Point p)
+    {
+        if (drag == 1)
+        {
+            sat = Math.Max(0, Math.Min(1, (p.X - Sv.X) / Sv.Width));
+            val = Math.Max(0, Math.Min(1, 1 - (p.Y - Sv.Y) / Sv.Height));
+        }
+        else if (drag == 2) hue = Math.Max(0, Math.Min(359.9, (p.X - HueBar.X) / HueBar.Width * 360));
+        Invalidate();
+        if (ColorChanged != null) ColorChanged(this, EventArgs.Empty);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left) return;
+        drag = Sv.Contains(e.Location) ? 1 : RectangleF.Inflate(HueBar, 0, UI.F(4)).Contains(e.Location) ? 2 : 0;
+        if (drag != 0) { Pick(e.Location); return; }
+        for (int i = 0; i < Presets.Length; i++)
+            if (RectangleF.Inflate(Preset(i), UI.F(3), UI.F(3)).Contains(e.Location))
+                SetColor(Color.FromArgb(255, Color.FromArgb(Presets[i])), true);
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e) { if (drag != 0) Pick(e.Location); base.OnMouseMove(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { drag = 0; base.OnMouseUp(e); }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = Prepare(e);
+        // 色相/明暗方块：纯色打底，叠一层"白→透明"的横向渐变和一层"透明→黑"的纵向渐变
+        var sv = Sv;
+        var wide = RectangleF.Inflate(sv, 1, 1); // 渐变刷比区域大 1px，避免边缘回绕出一条线
+        using (var path = UI.Round(sv, UI.F(8)))
+        {
+            g.SetClip(path);
+            using (var b = new SolidBrush(FromHsv(hue, 1, 1))) g.FillRectangle(b, sv);
+            using (var b = new LinearGradientBrush(wide, Color.White, Color.FromArgb(0, 255, 255, 255), 0f)) g.FillRectangle(b, sv);
+            using (var b = new LinearGradientBrush(wide, Color.FromArgb(0, 0, 0, 0), Color.Black, 90f)) g.FillRectangle(b, sv);
+            g.ResetClip();
+            using (var pen = new Pen(P.Border, UI.F(1))) g.DrawPath(pen, path);
+        }
+        Knob(g, sv.X + (float)sat * sv.Width, sv.Y + (float)(1 - val) * sv.Height, Value);
+
+        var hb = HueBar;
+        using (var path = UI.Round(hb, hb.Height / 2))
+        using (var b = new LinearGradientBrush(RectangleF.Inflate(hb, 1, 1), Color.Red, Color.Red, 0f))
+        {
+            b.InterpolationColors = new ColorBlend
+            {
+                Colors = new[] { Color.Red, Color.Yellow, Color.Lime, Color.Cyan, Color.Blue, Color.Magenta, Color.Red },
+                Positions = new[] { 0f, 1 / 6f, 2 / 6f, 3 / 6f, 4 / 6f, 5 / 6f, 1f }
+            };
+            g.FillPath(b, path);
+        }
+        Knob(g, hb.X + (float)(hue / 360) * hb.Width, hb.Y + hb.Height / 2, FromHsv(hue, 1, 1));
+
+        Color current = Value;
+        for (int i = 0; i < Presets.Length; i++)
+        {
+            Color c = Color.FromArgb(255, Color.FromArgb(Presets[i]));
+            var r = Preset(i);
+            UI.FillRound(g, r, UI.F(6), c, P.BorderStrong, UI.F(1));
+            if (c.ToArgb() == current.ToArgb())
+                using (var pen = new Pen(P.Accent, UI.F(2)))
+                using (var path = UI.Round(RectangleF.Inflate(r, UI.F(3), UI.F(3)), UI.F(8)))
+                    g.DrawPath(pen, path);
+        }
+    }
+
+    static void Knob(Graphics g, float x, float y, Color fill)
+    {
+        float r = UI.F(7);
+        using (var b = new SolidBrush(fill)) g.FillEllipse(b, x - r, y - r, 2 * r, 2 * r);
+        using (var pen = new Pen(Color.FromArgb(120, 0, 0, 0), UI.F(1))) g.DrawEllipse(pen, x - r - UI.F(1), y - r - UI.F(1), 2 * r + UI.F(2), 2 * r + UI.F(2));
+        using (var pen = new Pen(Color.White, UI.F(2))) g.DrawEllipse(pen, x - r, y - r, 2 * r, 2 * r);
+    }
+}
+
+// 取色浮层：点色块弹出，拖动即时生效；点别处或按 Esc 关闭
+class ColorPopup : Form
+{
+    public ColorPopup(Color initial, Action<Color> changed)
+    {
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        BackColor = UI.P.Surface;
+        KeyPreview = true;
+        int pad = UI.S(14), edge = UI.S(5); // 取色区自带 9px 留白，外面再留 5px，合起来和输入框的 14px 对齐
+        var picker = new ColorPicker(initial) { Location = new Point(edge, edge), BackColor = UI.P.Surface };
+        var hex = new InputBox("#RRGGBB") { BackColor = UI.P.Surface, Bounds = new Rectangle(pad, picker.Bottom + UI.S(3), picker.Width + 2 * edge - 2 * pad, UI.S(34)) };
+        hex.Box.Font = UI.Mono(10f);
+        hex.Box.MaxLength = 7;
+        ClientSize = new Size(picker.Width + 2 * edge, hex.Bottom + pad);
+        Controls.Add(picker);
+        Controls.Add(hex);
+
+        Action showHex = delegate { Color c = picker.Value; hex.Box.Text = "#" + c.R.ToString("X2") + c.G.ToString("X2") + c.B.ToString("X2"); };
+        showHex();
+        picker.ColorChanged += delegate { showHex(); changed(picker.Value); };
+        Action applyHex = delegate
+        {
+            string t = hex.Box.Text.Trim().TrimStart('#');
+            int rgb;
+            if (t.Length == 6 && int.TryParse(t, System.Globalization.NumberStyles.HexNumber, null, out rgb))
+                picker.SetColor(Color.FromArgb(255, Color.FromArgb(rgb)), true);
+            else showHex(); // 不是合法的颜色值，恢复成当前颜色
+        };
+        hex.Box.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; applyHex(); } };
+        hex.Box.Leave += delegate { applyHex(); };
+        KeyDown += (o, e) => { if (e.KeyCode == Keys.Escape) Close(); };
+        Deactivate += delegate { Close(); };
+        Shown += delegate { ActiveControl = null; };
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get { var cp = base.CreateParams; cp.ClassStyle |= 0x20000; /* CS_DROPSHADOW */ return cp; }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        int round = 2; // Win11 圆角
+        Native.DwmSetWindowAttribute(Handle, 33, ref round, 4);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        using (var pen = new Pen(UI.P.BorderStrong)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+    }
+}
+
 // 内容面板 / 分组底板
 class Sheet : Panel
 {
@@ -1243,13 +1429,19 @@ class SettingsForm : Form
         var sw = s.Add(new ColorSwatch(Color.FromArgb(get())), Col, y);
         sw.Click += delegate
         {
-            using (var d = new ColorDialog { Color = Color.FromArgb(get()), FullOpen = true })
-                if (d.ShowDialog(this) == DialogResult.OK)
-                {
-                    set(d.Color.ToArgb());
-                    sw.Value = d.Color;
-                    app.ApplySettings(false);
-                }
+            var popup = new ColorPopup(Color.FromArgb(255, Color.FromArgb(get())), c =>
+            {
+                set(c.ToArgb());
+                sw.Value = c;
+                app.ApplySettings(false);
+            });
+            // 贴在色块下方弹出，放不下就往上
+            var at = sw.PointToScreen(new Point(0, sw.Height + UI.S(6)));
+            var area = Screen.FromControl(this).WorkingArea;
+            if (at.Y + popup.Height > area.Bottom) at.Y = sw.PointToScreen(Point.Empty).Y - popup.Height - UI.S(6);
+            at.X = Math.Min(at.X, area.Right - popup.Width);
+            popup.Location = at;
+            popup.Show(this);
         };
     }
 
@@ -1265,26 +1457,16 @@ class SettingsForm : Form
     // ── 行为页 ──
     void BuildBehavior(Sheet s)
     {
-        var dockT = ToggleRow(s, L.T("dock"), L.T("dockDesc"), 8, st.Dock);
-        Label topDesc;
-        var topT = ToggleRow(s, L.T("top"), st.Dock ? L.T("topDescDocked") : L.T("topDesc"), 56, st.AlwaysOnTop, out topDesc);
-        topT.Enabled = !st.Dock;
-        var fsT = ToggleRow(s, L.T("hideFs"), L.T("hideFsDesc"), 104, st.HideFullscreen);
+        var topT = ToggleRow(s, L.T("top"), L.T("topDesc"), 12, st.AlwaysOnTop);
+        var fsT = ToggleRow(s, L.T("hideFs"), L.T("hideFsDesc"), 64, st.HideFullscreen);
         fsT.CheckedChanged += delegate { st.HideFullscreen = fsT.Checked; app.ApplySettings(false); };
-        var lockT = ToggleRow(s, L.T("lock"), L.T("lockDesc"), 152, st.Locked);
-        var alertT = ToggleRow(s, L.T("alerts"), L.T("alertsDesc"), 200, st.Alerts);
+        var lockT = ToggleRow(s, L.T("lock"), L.T("lockDesc"), 116, st.Locked);
+        var alertT = ToggleRow(s, L.T("alerts"), L.T("alertsDesc"), 168, st.Alerts);
         alertT.CheckedChanged += delegate { st.Alerts = alertT.Checked; st.Save(); };
         bool admin = AutoStart.IsElevated;
-        var autoT = ToggleRow(s, L.T("autostart"), admin ? L.T("autoDescAdmin") : L.T("autoDescUser"), 248, AutoStart.IsEnabled());
+        var autoT = ToggleRow(s, L.T("autostart"), admin ? L.T("autoDescAdmin") : L.T("autoDescUser"), 220, AutoStart.IsEnabled());
         autoT.Enabled = admin;
 
-        dockT.CheckedChanged += delegate
-        {
-            st.Dock = dockT.Checked;
-            topT.Enabled = !st.Dock;
-            topDesc.Text = st.Dock ? L.T("topDescDocked") : L.T("topDesc");
-            app.ApplySettings(false);
-        };
         topT.CheckedChanged += delegate { st.AlwaysOnTop = topT.Checked; app.ApplySettings(false); };
         lockT.CheckedChanged += delegate { st.Locked = lockT.Checked; app.ApplySettings(false); };
         autoT.CheckedChanged += delegate
@@ -1298,16 +1480,16 @@ class SettingsForm : Form
         };
         app.LockChanged = delegate { lockT.SetSilently(st.Locked); };
 
-        var role = s.Add(new Pill(), 20, 306);
+        var role = s.Add(new Pill(), 20, 284);
         role.Set(admin ? L.T("admin") : L.T("notAdmin"), admin ? 1 : 2);
         if (!admin)
         {
-            var elevate = s.Add(new FlatButton(L.T("restartAdmin")) { Primary = true }, 0, 302);
+            var elevate = s.Add(new FlatButton(L.T("restartAdmin")) { Primary = true }, 0, 280);
             elevate.Left = s.Width - UI.S(20) - elevate.Width;
             elevate.Click += delegate { app.RestartAsAdmin(); };
         }
-        s.AddText(L.T("lockHint"), 20, 346, 588, 36, UI.Font(8.5f), P.Muted, true);
-        var reset = s.Add(new FlatButton(L.T("resetPos")), 20, 388);
+        s.AddText(L.T("lockHint"), 20, 330, 588, 40, UI.Font(8.5f), P.Muted, true);
+        var reset = s.Add(new FlatButton(L.T("resetPos")), 20, 382);
         reset.Click += delegate { app.ResetPosition(); };
     }
 
@@ -1391,14 +1573,8 @@ class SettingsForm : Form
 
     Toggle ToggleRow(Sheet s, string title, string desc, int y, bool value)
     {
-        Label unused;
-        return ToggleRow(s, title, desc, y, value, out unused);
-    }
-
-    Toggle ToggleRow(Sheet s, string title, string desc, int y, bool value, out Label descLabel)
-    {
         s.AddText(title, 20, y + 4, 480, 22, UI.Font(10f), P.Text);
-        descLabel = s.AddText(desc, 20, y + 26, 500, 20, UI.Font(8.5f), P.Muted);
+        s.AddText(desc, 20, y + 26, 500, 20, UI.Font(8.5f), P.Muted);
         return s.Add(new Toggle(value), 628 - 20 - 44, y + 12);
     }
 }

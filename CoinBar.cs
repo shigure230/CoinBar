@@ -1,4 +1,4 @@
-// 任务栏行情小窗：多交易所（现货 / 永续合约），可设置周期、配色、字体、透明度、固定/置顶、三语界面等。
+// CoinBar：实时币价悬浮条。多交易所（现货 / 永续合约），可设置周期、配色、字体、透明度、固定/置顶、三语界面等。
 // 编译：运行同目录下的 build.cmd（用 Windows 自带的 .NET Framework 编译器，无需安装任何东西）。
 using System;
 using System.Collections.Generic;
@@ -25,12 +25,12 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
-[assembly: AssemblyTitle("TickBar")]
-[assembly: AssemblyProduct("TickBar")]
-[assembly: AssemblyDescription("Live crypto prices on the Windows taskbar")]
+[assembly: AssemblyTitle("CoinBar")]
+[assembly: AssemblyProduct("CoinBar")]
+[assembly: AssemblyDescription("Floating live price bar for crypto and tokenized stocks")]
 [assembly: AssemblyCopyright("Copyright (C) shigure230. GPL-3.0")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.41.0.0")]
+[assembly: AssemblyFileVersion("1.41.0.0")]
 
 // ───────────────────────── 设置（保存在注册表 HKCU\Software\TaskbarTicker） ─────────────────────────
 class Settings
@@ -47,12 +47,10 @@ class Settings
     public int TextOpacity = 100;                         // 10-100
     public int FontScale = 100;                           // 80-140
     public int FontWeight = 2;                            // 0 细, 1 常规, 2 中粗, 3 粗
-    public bool Dock = true;                              // 停靠在任务栏
-    public bool AlwaysOnTop = true;                       // 未停靠时是否置顶
+    public bool AlwaysOnTop = true;                       // 始终置顶
     public bool Locked;                                   // 固定：鼠标穿透
     public bool HideFullscreen;                           // 全屏视频 / 游戏时隐藏（默认关）
-    public int OffsetX = -1;                              // 停靠时距任务栏左边的距离
-    public int PosX = int.MinValue, PosY = int.MinValue;  // 未停靠时的位置
+    public int PosX = int.MinValue, PosY = int.MinValue;  // 拖动后的位置；MinValue = 默认位置（主屏右下角、任务栏上方）
     public string Lang = "";                              // "" 跟随系统, zh, ja, en
     public string Theme = "";                             // "" 跟随系统, dark, light（设置窗口）
 
@@ -322,12 +320,36 @@ static class AutoStart
         get { using (var id = WindowsIdentity.GetCurrent()) return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator); }
     }
 
+    // 计划任务里登记的 exe 路径；没有这个任务返回 null
+    static string TaskCommand()
+    {
+        string xml;
+        if (Schtasks("/query /tn \"" + TaskName + "\" /xml", out xml) != 0) return null;
+        var m = Regex.Match(xml, "<Command>(.*?)</Command>");
+        return m.Success ? WebUtility.HtmlDecode(m.Groups[1].Value).Trim('"') : "";
+    }
+
+    // 任务登记的是不是当前这个 exe（路径里有当前代码页显示不了的字符时，只比文件名）
+    static bool PointsHere(string command)
+    {
+        string me = Application.ExecutablePath;
+        return string.Equals(command, me, StringComparison.OrdinalIgnoreCase)
+            || (command.Contains("?") && string.Equals(Path.GetFileName(command), Path.GetFileName(me), StringComparison.OrdinalIgnoreCase));
+    }
+
     public static bool IsEnabled()
     {
-        string output;
-        if (Schtasks("/query /tn \"" + TaskName + "\"", out output) == 0) return true;
-        using (var k = Registry.CurrentUser.OpenSubKey(RunKey))
-            return k != null && k.GetValue(TaskName) != null; // 旧版本写的注册表自启
+        string command = TaskCommand();
+        return command != null && PointsHere(command);
+    }
+
+    // 程序改了名字或挪了位置后，任务还指着旧路径，开机自启会失效：有管理员权限时自动改登记到当前位置
+    public static void Heal()
+    {
+        if (!IsElevated) return;
+        string command = TaskCommand();
+        if (command == null || PointsHere(command)) return;
+        try { Set(true); } catch { }
     }
 
     public static void Set(bool on)
@@ -357,7 +379,7 @@ static class AutoStart
         return
 "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
 "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
-"  <RegistrationInfo><Description>Taskbar Ticker</Description></RegistrationInfo>\r\n" +
+"  <RegistrationInfo><Description>CoinBar</Description></RegistrationInfo>\r\n" +
 "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + user + "</UserId><Delay>PT5S</Delay></LogonTrigger></Triggers>\r\n" +
 "  <Principals><Principal id=\"Author\"><UserId>" + user + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>\r\n" +
 "  <Settings>\r\n" +
@@ -405,7 +427,7 @@ static class Market
     static HttpClient CreateHttp()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("TickBar/" + TickerForm.Version);
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("CoinBar/" + TickerForm.Version);
         return c;
     }
 
@@ -534,7 +556,7 @@ static class Market
 class TickerForm : Form
 {
     public const string MainTitle = "TaskbarTicker_Main";
-    public const string Version = "1.4";
+    public const string Version = "1.41";
     static readonly Color Green = Color.FromArgb(46, 189, 133), Red = Color.FromArgb(246, 70, 93), Gray = Color.FromArgb(140, 140, 140);
     static readonly string[] WeightFamilies = { "Segoe UI Light", "Segoe UI", "Segoe UI Semibold", "Segoe UI" };
 
@@ -562,7 +584,7 @@ class TickerForm : Form
     bool busy, again, dragging, moved;
     DateTime fullscreenSince = DateTime.MinValue;
     Point dragStart;
-    int dragOffX, dragPosX, dragPosY;
+    int dragPosX, dragPosY;
 
     public int S(float v) { return (int)Math.Round(v * Dpi); }
     public Exchange Source { get { return Exchange.Get(St.Source); } }
@@ -585,7 +607,7 @@ class TickerForm : Form
         tray.MouseDoubleClick += delegate { OpenSettings(null); };
 
         refreshTimer.Tick += delegate { FetchAll(); };
-        // 前台窗口一变就检查（全屏隐藏）；另外每秒跟一次任务栏位置。不再 250ms 轮询
+        // 前台窗口一变就检查（全屏隐藏）；另外每秒核对一次位置（分辨率、任务栏变化）
         foregroundProc = delegate { Place(false); };
         var keep = new Timer { Interval = 1000 };
         keep.Tick += delegate { Place(false); };
@@ -596,7 +618,7 @@ class TickerForm : Form
             ApplySettings(true);
             if (openSettings) OpenSettings(null);
             var trim = new Timer { Interval = 8000 };
-            trim.Tick += delegate { trim.Dispose(); Native.TrimMemory(); };
+            trim.Tick += delegate { trim.Dispose(); AutoStart.Heal(); Native.TrimMemory(); };
             trim.Start();
         };
     }
@@ -737,15 +759,13 @@ class TickerForm : Form
         if (refreshTimer.Interval != St.RefreshSec * 1000) refreshTimer.Interval = St.RefreshSec * 1000;
         refreshTimer.Start();
 
-        if (!St.Dock && St.PosX == int.MinValue) ResetFloatingPos();
-
         if (IsHandleCreated)
         {
             int exs = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
             exs = St.Locked ? exs | Native.WS_EX_TRANSPARENT : exs & ~Native.WS_EX_TRANSPARENT;
             Native.SetWindowLong(Handle, Native.GWL_EXSTYLE, exs);
             topmostApplied = false;
-            if (!IsTopmostWanted)
+            if (!St.AlwaysOnTop)
             {
                 // 先解除和任务栏的所有者关系，否则取消置顶会连任务栏一起取消
                 Native.SetOwner(Handle, IntPtr.Zero);
@@ -761,20 +781,10 @@ class TickerForm : Form
 
     public void ResetPosition()
     {
-        St.OffsetX = -1;
-        ResetFloatingPos();
+        St.PosX = St.PosY = int.MinValue; // 回到默认位置
         St.Save();
         Place(true);
     }
-
-    void ResetFloatingPos()
-    {
-        var wa = Screen.PrimaryScreen.WorkingArea;
-        St.PosX = wa.Left + S(8);
-        St.PosY = wa.Bottom - Math.Max(layoutH, S(40)) - S(8);
-    }
-
-    bool IsTopmostWanted { get { return St.Dock || St.AlwaysOnTop; } }
 
     Quote Find(string b) { return quotes == null ? null : quotes.FirstOrDefault(x => x.Base == b); }
 
@@ -933,12 +943,9 @@ class TickerForm : Form
             redraw = true;
         }
         IntPtr tb = Native.FindWindow("Shell_TrayWnd", null);
-        Native.RECT r = default(Native.RECT);
-        bool haveTb = tb != IntPtr.Zero && Native.GetWindowRect(tb, out r);
-        Rectangle scr = Screen.PrimaryScreen.Bounds;
 
         // 全屏判断要持续 0.8 秒才隐藏：切换程序的瞬间常有全屏尺寸的窗口短暂成为前台，立即隐藏会闪一下
-        if (St.HideFullscreen && IsTopmostWanted && ForegroundIsFullscreen(tb, scr))
+        if (St.HideFullscreen && St.AlwaysOnTop && ForegroundIsFullscreen(tb, Screen.PrimaryScreen.Bounds))
         {
             if (fullscreenSince == DateTime.MinValue) fullscreenSince = DateTime.UtcNow;
         }
@@ -946,15 +953,11 @@ class TickerForm : Form
         bool hide = fullscreenSince != DateTime.MinValue && (DateTime.UtcNow - fullscreenSince).TotalMilliseconds >= 800;
 
         Rectangle want;
-        if (St.Dock)
+        if (St.PosX == int.MinValue || St.PosY == int.MinValue)
         {
-            if (!haveTb) return;
-            int tbH = r.Bottom - r.Top;
-            if (r.Top >= scr.Bottom - 4 || tbH < 10) hide = true; // 任务栏自动隐藏中
-            int h = Math.Min(tbH - S(4), Math.Max(tbH - S(10), layoutH));
-            if (St.OffsetX < 0) St.OffsetX = S(8);
-            St.OffsetX = Math.Max(0, Math.Min(St.OffsetX, (r.Right - r.Left) - layoutW));
-            want = new Rectangle(r.Left + St.OffsetX, r.Top + (tbH - h) / 2, layoutW, h);
+            // 默认位置：主屏右下角、紧贴任务栏上方。每次都按当前宽度算，币对增减时始终右对齐
+            var wa = Screen.PrimaryScreen.WorkingArea;
+            want = new Rectangle(wa.Right - layoutW - S(4), wa.Bottom - layoutH - S(4), layoutW, layoutH);
         }
         else
         {
@@ -965,7 +968,7 @@ class TickerForm : Form
         }
 
         // 置顶时让任务栏成为我们的所有者：任务栏被点击提到最前时，系统会把我们一起带上来，不会被它盖住
-        IntPtr owner = IsTopmostWanted && haveTb ? tb : IntPtr.Zero;
+        IntPtr owner = St.AlwaysOnTop ? tb : IntPtr.Zero;
         if (Native.GetOwner(Handle) != owner) Native.SetOwner(Handle, owner);
 
         if (hide)
@@ -977,7 +980,7 @@ class TickerForm : Form
         else if (want.Location != Location)
             Native.SetWindowPos(Handle, IntPtr.Zero, want.X, want.Y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
         if (!Visible) Show();
-        if (IsTopmostWanted && !topmostApplied)
+        if (St.AlwaysOnTop && !topmostApplied)
         {
             Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
             topmostApplied = true;
@@ -1049,8 +1052,7 @@ class TickerForm : Form
     public Bitmap Snapshot()
     {
         if (quotes == null || layoutW == 0) return null;
-        int h = St.Dock && drawnSize.Height > 1 ? drawnSize.Height : layoutH;
-        return Render(layoutW, h);
+        return Render(layoutW, layoutH);
     }
 
     Bitmap Render(int w, int h)
@@ -1135,7 +1137,7 @@ class TickerForm : Form
         if (e.Button != MouseButtons.Left) return;
         dragging = true; moved = false;
         dragStart = Cursor.Position;
-        dragOffX = St.OffsetX; dragPosX = Left; dragPosY = Top;
+        dragPosX = Left; dragPosY = Top;
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -1145,8 +1147,8 @@ class TickerForm : Form
         int dx = Cursor.Position.X - dragStart.X, dy = Cursor.Position.Y - dragStart.Y;
         if (Math.Abs(dx) > 3 || Math.Abs(dy) > 3) moved = true;
         if (!moved) return;
-        if (St.Dock) St.OffsetX = dragOffX + dx;
-        else { St.PosX = dragPosX + dx; St.PosY = dragPosY + dy; }
+        St.PosX = dragPosX + dx;
+        St.PosY = dragPosY + dy;
         Place(false);
     }
 
